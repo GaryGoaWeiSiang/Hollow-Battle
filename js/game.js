@@ -128,7 +128,24 @@ let state;
 
 function createGameState(){
   return {
-    phase:"explore", player:{x:0,y:0,hp:100,maxHp:100,defending:false},
+    phase:"explore", 
+        player: {
+        x: 0,
+        y: 0,
+        hp: 100,
+        maxHp: 100,
+        defending: false,
+
+        attackBonus: 0,
+        defenceBonus: 0,
+        recoveryBonus: 0
+    },
+    upgrades: {
+        hp: 0,
+        attack: 0,
+        defence: 0,
+        recovery: 0
+    },
     scrap:0,energy:0,corruption:0,visited:new Set(["0,0"]),collected:new Set(),
     pending:{scrap:0,energy:0},
     roster:survivorDefs.filter(s=>["warrior","medic"].includes(s.id)).map(s=>({...s,
@@ -145,23 +162,74 @@ function createGameState(){
 function saveProgress(){
   try { const copy={...state,visited:[...state.visited],collected:[...state.collected]}; localStorage.setItem("hollowBattleSaveV2",JSON.stringify(copy)); } catch(e) {}
 }
-function loadProgress(){
-  try { const raw=localStorage.getItem("hollowBattleSaveV2"); if(!raw)return null; const data=JSON.parse(raw);
-    data.visited=new Set(data.visited||[]); data.collected=new Set(data.collected||[]);
-    if(!Number.isInteger(data.sectorIndex))data.sectorIndex=0;
-    if(!Array.isArray(data.roster))data.roster=survivorDefs.filter(s=>["warrior","medic"].includes(s.id)).map(s=>({...s,cd:0,down:false,usedRevive:false}));
-    data.roster.forEach(s => {
-        if (typeof s.hp !== "number") s.hp = 60;
-        if (typeof s.maxHp !== "number") s.maxHp = 60;
-        if (typeof s.down !== "boolean") s.down = false;
-        if (typeof s.usedRevive !== "boolean") s.usedRevive = false;
-    });
-    if(!Array.isArray(data.activeIds))data.activeIds=["warrior","medic"];
-    data.sectorTransition=!!data.sectorTransition;
-    if (!data.eventTiles || typeof data.eventTiles !== "object") {
-        data.eventTiles = {};
+function loadProgress() {
+    try {
+        const raw = localStorage.getItem("hollowBattleSaveV2");
+        if (!raw) return null;
+
+        const data = JSON.parse(raw);
+
+        data.visited = new Set(data.visited || []);
+        data.collected = new Set(data.collected || []);
+
+        if (!Number.isInteger(data.sectorIndex)) {
+            data.sectorIndex = 0;
+        }
+
+        // Restore default survivor roster if missing.
+        if (!Array.isArray(data.roster)) {
+            data.roster = survivorDefs
+                .filter(s => ["warrior", "medic"].includes(s.id))
+                .map(s => ({
+                    ...s,
+                    hp: 60,
+                    maxHp: 60,
+                    cd: 0,
+                    down: false,
+                    usedRevive: false
+                }));
+        }
+
+        // Migrate existing survivor data.
+        data.roster.forEach(s => {
+            if (typeof s.hp !== "number") s.hp = 60;
+            if (typeof s.maxHp !== "number") s.maxHp = 60;
+            if (typeof s.down !== "boolean") s.down = false;
+            if (typeof s.usedRevive !== "boolean") s.usedRevive = false;
+        });
+
+        if (!Array.isArray(data.activeIds)) {
+            data.activeIds = ["warrior", "medic"];
+        }
+
+        data.sectorTransition = !!data.sectorTransition;
+
+        // Restore dynamically generated event locations.
+        if (!data.eventTiles || typeof data.eventTiles !== "object") {
+            data.eventTiles = {};
+        }
+
+        // Restore player upgrade stats.
+        data.player ??= {};
+
+        data.player.attackBonus ??= 0;
+        data.player.defenceBonus ??= 0;
+        data.player.recoveryBonus ??= 0;
+
+        // Restore upgrade levels.
+        data.upgrades ??= {
+            hp: 0,
+            attack: 0,
+            defence: 0,
+            recovery: 0
+        };
+
+        return data;
+
+    } catch (e) {
+        console.error("Failed to load Hollow Battle save:", e);
+        return null;
     }
-    return data; } catch(e){ return null; }
 }
 function getActiveTeam(){return state.roster.filter(s=>state.activeIds.includes(s.id)).slice(0,3);}
 function log(message,type=""){state.log.unshift({message,type});state.log=state.log.slice(0,8);renderLog();saveProgress();}
@@ -180,7 +248,7 @@ function render(){
   $("corruptionText").textContent=state.corruption+"%";
   $("corruptionBar").style.width=Math.min(100,state.corruption)+"%";
   const sectorLabel=$("sectorLabel");if(sectorLabel)sectorLabel.textContent=`SECTOR ${String(state.sectorIndex+7).padStart(2,"0")} // ${currentSector().name}`;
-  renderMap();renderTeam();
+  renderMap();renderTeam();renderUpgradePanel();
   if(state.phase==="battle")renderBattle();
   saveProgress();
 }
@@ -529,6 +597,81 @@ function getDifficultyMultiplier() {
     };
 }
 
+const upgradeCosts = {
+    hp: 30,
+    attack: 40,
+    defence: 35,
+    recovery: 25
+};
+
+function getUpgradeCost(type) {
+    const levels = state.upgrades?.[type] || 0;
+
+    return upgradeCosts[type] + levels * 20;
+}
+
+function purchaseUpgrade(type) {
+    const cost = getUpgradeCost(type);
+
+    if (state.scrap < cost) {
+        log("Not enough Scrap for this upgrade.", "warn");
+        return;
+    }
+
+    state.scrap -= cost;
+
+    state.upgrades ??= {
+        hp: 0,
+        attack: 0,
+        defence: 0,
+        recovery: 0
+    };
+
+    state.upgrades[type]++;
+
+    switch (type) {
+        case "hp":
+            state.player.maxHp += 10;
+            state.player.hp = Math.min(
+                state.player.maxHp,
+                state.player.hp + 10
+            );
+            break;
+
+        case "attack":
+            state.player.attackBonus += 3;
+            break;
+
+        case "defence":
+            state.player.defenceBonus += 2;
+            break;
+
+        case "recovery":
+            state.player.recoveryBonus += 5;
+            break;
+    }
+
+    log(`Upgrade purchased: ${type.toUpperCase()}!`, "good");
+
+    render();
+    renderTeam();
+    renderUpgradePanel();
+    saveProgress();
+}
+
+function renderUpgradePanel() {
+    document.querySelectorAll("[data-upgrade]").forEach(button => {
+        const type = button.dataset.upgrade;
+        const cost = getUpgradeCost(type);
+        const level = state.upgrades?.[type] || 0;
+
+        button.textContent = `Upgrade · ${cost} Scrap`;
+        button.disabled = state.scrap < cost;
+
+        button.title = `Current upgrade level: ${level}`;
+    });
+}
+
 
 function startEncounter() {
 
@@ -800,15 +943,45 @@ function useAbility(id){
   }
   s.cd=s.cooldown;renderBattle();render();
 }
-function playerAttack(){
-  if(state.phase!=="battle")return;
-  const target=state.currentEnemies.find(e=>e.alive&&e.id===state.selectedEnemyId);if(!target){combatLog("Select a living monster to attack.","warn");return;}
-  let damage=18+state.buffs.power;if(state.buffs.overcharge)damage=Math.round(damage*1.5);
-  state.buffs.power=0;state.buffs.overcharge=false;
-  target.hp=Math.max(0,target.hp-damage);combatLog(`You strike ${target.name} for ${damage} damage.`);
-  if(target.hp===0){target.alive=false;combatLog(`${target.name} is defeated.`,"good");}
-  const next=state.currentEnemies.find(e=>e.alive);state.selectedEnemyId=next?.id||null;
-  afterPlayerAction();
+function playerAttack() {
+    if (state.phase !== "battle") return;
+
+    const target = state.currentEnemies.find(
+        e => e.alive && e.id === state.selectedEnemyId
+    );
+
+    if (!target) {
+        combatLog("Select a living monster to attack.", "warn");
+        return;
+    }
+
+    // Base damage + permanent upgrade + temporary buffs.
+    let damage = 18 +
+        (state.player.attackBonus || 0) +
+        state.buffs.power;
+
+    if (state.buffs.overcharge) {
+        damage = Math.round(damage * 1.5);
+    }
+
+    state.buffs.power = 0;
+    state.buffs.overcharge = false;
+
+    target.hp = Math.max(0, target.hp - damage);
+
+    combatLog(
+        `You strike ${target.name} for ${damage} damage.`
+    );
+
+    if (target.hp === 0) {
+        target.alive = false;
+        combatLog(`${target.name} is defeated.`, "good");
+    }
+
+    const next = state.currentEnemies.find(e => e.alive);
+    state.selectedEnemyId = next?.id || null;
+
+    afterPlayerAction();
 }
 function useHollowBurst(){
   if(state.phase!=="battle"||state.energy<1)return;
@@ -941,9 +1114,14 @@ function enemyTurn() {
 
         if (target.isPlayer) {
 
+            const finalDamage = Math.max(
+                1,
+                damage - (state.player.defenceBonus || 0)
+            );
+
             state.player.hp = Math.max(
                 0,
-                state.player.hp - damage
+                state.player.hp - finalDamage
             );
 
             combatLog(
@@ -1011,7 +1189,7 @@ function defeatEncounter() {
         energy: 0
     };
 
-    state.player.hp = 1;
+    state.player.hp = 10;
 
     state.player.x = 0;
     state.player.y = 0;
@@ -1055,30 +1233,50 @@ function closeResult(){
   if(state.sectorTransition){advanceSector();return;}
   render();
 }
-function advanceSector(){
-  state.sectorIndex++;
-  state.sectorTransition=false;
-  state.sectorCleared=false;
-  state.player.x=0;state.player.y=0;
-  state.player.hp=Math.min(state.player.maxHp,state.player.hp+20);
-  state.player.defending=false;
-  state.visited=new Set(["0,0"]);
-  state.collected=new Set();
-  state.path=[];
-  state.currentEnemies=[];
-  state.teamCooldownsReset=false;
-  state.roster.forEach(s => {
+function advanceSector() {
+    state.sectorIndex++;
+    state.sectorTransition = false;
+    state.sectorCleared = false;
+
+    state.player.x = 0;
+    state.player.y = 0;
+
+    // Restore HP with recovery upgrade bonus.
+    const recovery = 20 + (state.player.recoveryBonus || 0);
+
+    state.player.hp = Math.min(
+        state.player.maxHp,
+        state.player.hp + recovery
+    );
+
+    state.player.defending = false;
+
+    state.visited = new Set(["0,0"]);
+    state.collected = new Set();
+    state.path = [];
+    state.currentEnemies = [];
+    state.teamCooldownsReset = false;
+
+    // Recover downed survivors.
+    state.roster.forEach(s => {
         if (s.down || s.hp <= 0) {
             s.hp = Math.max(1, Math.round(s.maxHp * 0.3));
             s.down = false;
         }
     });
-  state.log=[];
-  state.eventTiles = {};
-  generateSectorEvents();
-  log(`Deployment started: ${currentSector().name}. Your secured resources and recruited survivors carry forward.`,"good");
-  saveProgress();
-  render();
+
+    state.log = [];
+    state.eventTiles = {};
+
+    generateSectorEvents();
+
+    log(
+        `Deployment started: ${currentSector().name}. Your secured resources and recruited survivors carry forward.`,
+        "good"
+    );
+
+    saveProgress();
+    render();
 }
 function resetGame(){
   if(!confirm("Start a completely new expedition? This will erase the saved run."))return; state=createGameState();localStorage.removeItem("hollowBattleSaveV2");$("resultView").classList.add("hidden");log("New expedition started.");render();
@@ -1113,6 +1311,11 @@ document.addEventListener("DOMContentLoaded",()=>{
         generateSectorEvents();
     }
   document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>move(b.dataset.move)));
+  document.querySelectorAll("[data-upgrade]").forEach(button => {
+        button.addEventListener("click", () => {
+            purchaseUpgrade(button.dataset.upgrade);
+        });
+    });
   $("findPathBtn").addEventListener("click",()=>showPath(false));
   $("hintBtn").addEventListener("click",()=>showPath(true));
   $("attackBtn").addEventListener("click",playerAttack);

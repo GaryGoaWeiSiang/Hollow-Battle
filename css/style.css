@@ -139,6 +139,37 @@
     transition: width 0.25s ease;
 }
 
+.upgrade-panel {
+    background: #182632;
+    border: 1px solid #304658;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+}
+
+.upgrade-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+}
+
+.upgrade-option:last-child {
+    border-bottom: none;
+}
+
+.upgrade-option button {
+    background: #24434b;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    border-radius: 5px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
 /* Target selection and Hollow Energy combat skill */
 .enemy-card{width:100%;color:var(--text);font:inherit;cursor:pointer;position:relative;transition:border-color .15s,background .15s}
 .enemy-card:hover{border-color:#c77b8b;background:#34232d}
