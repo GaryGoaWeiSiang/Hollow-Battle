@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>Hollow Battle</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./js/game.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">HB</span><div><h1>HOLLOW BATTLE</h1><p>FRONTIER EXPEDITION</p></div></div>
+      <div class="top-actions"><span id="phasePill" class="pill">EXPLORATION</span><button id="restartBtn" class="quiet-btn">Restart run</button></div>
+    </header>
+
+    <main>
+      <section class="status-grid">
+        <div class="stat-card"><span>HEALTH</span><strong id="hpText">100 / 100</strong><div class="meter"><i id="hpBar"></i></div></div>
+        <div class="stat-card"><span>SCRAP</span><strong id="scrapText">0</strong></div>
+        <div class="stat-card"><span>HOLLOW ENERGY</span><strong id="energyText">0</strong></div>
+        <div class="stat-card"><span>CORRUPTION</span><strong id="corruptionText">0%</strong><div class="meter corruption"><i id="corruptionBar"></i></div></div>
+      </section>
+
+      <section id="exploreView" class="view">
+        <div class="section-heading"><div><p class="eyebrow" id="sectorLabel">SECTOR 07 // THE SUNKEN DISTRICT</p><h2>Explore the frontier</h2><p class="muted">Explore continuously, recruit survivors, collect supplies and watch for hostile signals.</p></div><div class="objective"><span>EXPEDITION</span><strong>Explore · Recruit · Survive</strong></div></div>
+        <div class="game-layout">
+          <div class="panel map-panel">
+            <div class="panel-head"><h3>Sector map</h3><span class="small-label">7 × 6 GRID</span></div>
+            <div id="map" class="map" aria-label="Exploration map"></div>
+            <div class="legend"><span><i class="legend-dot player-dot"></i>You</span><span><i class="legend-dot enemy-dot"></i>Hostile</span><span><i class="legend-dot loot-dot"></i>Supply</span><span><i class="legend-dot hazard-dot"></i>Hazard</span><span><i class="legend-dot exit-dot"></i>Exit</span></div>
+            <div class="map-controls">
+              <div class="dpad" aria-label="Movement controls">
+                <span></span><button data-move="up" aria-label="Move up">▲</button><span></span>
+                <button data-move="left" aria-label="Move left">◀</button><button data-move="down" aria-label="Move down">▼</button><button data-move="right" aria-label="Move right">▶</button>
+              </div>
+              <div class="map-actions"><button id="findPathBtn" class="secondary-btn">Find path</button><button id="hintBtn" class="secondary-btn">Hint</button></div>
+            </div>
+            <p class="controls-note">Move with WASD or arrow keys. Select a highlighted tile or use the directional controls.</p>
+          </div>
+          <aside class="side-stack">
+            <div class="panel"><div class="panel-head"><h3>Survivor roster</h3><span class="small-label">MAX 3 IN BATTLE</span></div><div id="teamList" class="team-list"></div></div>
+            <div class="panel"><div class="panel-head"><h3>Expedition log</h3><span class="small-label">LIVE</span></div><div id="log" class="log" aria-live="polite"></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="battleView" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">HOSTILE CONTACT // COMBAT PROTOCOL</p><h2>Battle encounter</h2><p id="battleSubtitle" class="muted">A hostile has entered the area.</p></div><div class="objective danger-objective"><span>ENCOUNTER</span><strong id="encounterName">Unknown threat</strong></div></div>
+        <div class="battle-layout">
+          <div class="panel battlefield">
+            <div class="battle-top"><span class="small-label">ENEMY FORCE</span><span id="enemyCount" class="small-label">1 HOSTILE</span></div>
+            <div id="enemyList" class="enemy-list"></div>
+            <div class="battle-divider"><span>VS</span></div>
+            <div class="battle-top"><span class="small-label">YOUR SQUAD</span><span class="small-label">PLAYER + SURVIVORS</span></div>
+            <div class="battle-party" id="battleParty"></div>
+            <div class="battle-message" id="battleMessage" aria-live="polite">Choose an action to begin.</div>
+          </div>
+          <aside class="side-stack">
+            <div class="panel"><div class="panel-head"><h3>Combat actions</h3><span class="small-label" id="turnLabel">YOUR TURN</span></div>
+              <div class="action-grid">
+                <button id="attackBtn" class="action-btn primary-action"><b>⚔</b><span>Attack</span><small>Deal damage</small></button>
+                <button id="defendBtn" class="action-btn"><b>◈</b><span>Defend</span><small>Reduce next hit</small></button>
+                <button id="escapeBtn" class="action-btn"><b>↗</b><span>Escape</span><small>Abandon pending loot</small></button>
+              </div>
+              <button id="energyAttackBtn" class="energy-action" disabled>☄ Hollow Burst · 0/1 Energy</button>
+              <p class="energy-note">Spend 1 Hollow Energy to deal 32 damage to your selected target. Corruption does not decrease.</p>
+              <div class="panel-subhead">SURVIVOR ABILITIES</div>
+              <div id="abilityList" class="ability-list"></div>
+            </div>
+            <div class="panel"><div class="panel-head"><h3>Combat log</h3><span class="small-label">LIVE</span></div><div id="combatLog" class="log combat-log"></div></div>
+          </aside>
+        </div>
+      </section>
+      
+      <!-- Exploration Event Modal -->
+        <section id="eventModal" class="event-overlay hidden"
+                role="dialog" aria-modal="true"
+                aria-labelledby="eventTitle">
+
+            <div class="event-card">
+                <div id="eventIcon" class="event-icon">✦</div>
+
+                <p class="eyebrow">EXPEDITION EVENT</p>
+
+                <h2 id="eventTitle">Event discovered</h2>
+
+                <p id="eventMessage" class="muted">
+                    Something has happened.
+                </p>
+
+                <div id="eventDetail" class="event-detail"></div>
+
+                <button id="eventContinueBtn" class="primary-btn">
+                    Continue
+                </button>
+            </div>
+        </section>
+
+      <section id="resultView" class="result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <div class="result-card"><div id="resultIcon" class="result-icon">✦</div><p class="eyebrow">EXPEDITION REPORT</p><h2 id="resultTitle">Victory</h2><p id="resultText" class="muted"></p><div id="resultRewards" class="reward-line"></div><button id="continueBtn" class="primary-btn">Continue exploring</button></div>
+      </section>
+    </main>
+    <footer><span>HOLLOW BATTLE // PROTOTYPE BUILD</span><span>Exploration · A* navigation · Turn-based combat</span></footer>
+  </div>
+</body>
+</html>
