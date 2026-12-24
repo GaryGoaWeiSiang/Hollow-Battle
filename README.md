@@ -410,17 +410,7 @@ Record the actual test results after execution:
 
 | Test | Result |
 |---|---|
-| A* paper example | path: [
-    { x: 0, y: 0 },
-    { x: 1, y: 0 },
-    { x: 1, y: 1 },
-    { x: 2, y: 1 },
-    { x: 3, y: 1 },
-    { x: 3, y: 2 }
-  ],
-  totalCost: 5,
-  visitedNodes: 6 
-  ✔ A* finds a lowest-cost route to the goal |
+| A* paper example | ✔ A* finds a lowest-cost route to the goal |
 | Blocked movement | ✔ Player cannot move into a blocked tile  |
 | Out-of-bounds movement | ✔ Player cannot move outside map boundaries |
 | Valid state transition | ✔ A legal movement updates the player position |
