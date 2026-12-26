@@ -551,7 +551,7 @@ Actual results and test status should be updated after performing each test.
 
 Hollow Battle is published using GitHub Pages, allowing users to access and play the game through a web browser.
 
-**Repository URL:** [Insert GitHub repository URL]
+**Repository URL:** [[Hollow-Battle Repository](https://github.com/GaryGoaWeiSiang/Hollow-Battle)]
 
 **Live Game URL:** [[Hollow Battle](https://garygoaweisiang.github.io/Hollow-Battle/)]
 
