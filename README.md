@@ -259,6 +259,7 @@ Game progress is stored using browser Local Storage.
     └── README.md
 
 | File | Responsibility |
+|---|---:|
 | index.html | Main game structure and interface elements. |
 | css/style.css | Game styling and responsive design. |
 | js/game.js | Main game logic which include Game state, exploration, combat, survivor system and progression. |
