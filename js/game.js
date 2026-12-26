@@ -393,17 +393,35 @@ function moveTo(x,y){
     if (t === "hazard" && !state.collected.has(key)) {
         state.collected.add(key);
 
+        const damage = 8;
+
+        // Damage the player
         state.player.hp = Math.max(
             1,
-            state.player.hp - 8
+            state.player.hp - damage
         );
 
-        log("You crossed unstable ground and lost 8 health.", "warn");
+        // Damage all active survivors who are not already down
+        const affectedSurvivors = getActiveTeam().filter(s => !s.down);
+
+        affectedSurvivors.forEach(s => {
+            s.hp = Math.max(0, s.hp - damage);
+
+            // Mark survivor as down if their HP reaches zero
+            if (s.hp <= 0) {
+                s.down = true;
+            }
+        });
+
+        log(
+            `Unstable ground caused ${damage} damage to you and ${affectedSurvivors.length} active survivor(s).`,
+            "warn"
+        );
 
         showEventModal(
             "Unstable Ground",
-            "The ground beneath you suddenly collapses.",
-            "You lost 8 HP.",
+            "The ground beneath your team suddenly collapses.",
+            `You and all active survivors lost ${damage} HP.`,
             "⚠"
         );
     }
@@ -1281,6 +1299,22 @@ function advanceSector() {
         state.player.maxHp,
         state.player.hp + recovery
     );
+
+    const activeSurvivors = getActiveTeam();
+
+    activeSurvivors.forEach(s => {
+        if (s.down || s.hp <= 0) {
+            // Revive downed survivors with 30% HP.
+            s.hp = Math.max(1, Math.round(s.maxHp * 0.3));
+            s.down = false;
+        } else {
+            // Restore HP to surviving active members.
+            s.hp = Math.min(
+                s.maxHp,
+                s.hp + recovery
+            );
+        }
+    });
 
     state.player.defending = false;
 

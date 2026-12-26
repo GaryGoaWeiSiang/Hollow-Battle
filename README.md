@@ -162,7 +162,7 @@ Upgrade prices increase with each additional level of the corresponding upgrade.
 - Previously secured resources and recruited survivors carry forward.
 - Hollow Energy collection increases global corruption.
 - Spending Hollow Energy does not reduce corruption.
-- Settlement reconstruction can reduce corruption when that mechanic is available in the game.
+- Settlement reconstruction can reduce corruption.
 
 ## 4. Installation and How to Run
 
@@ -374,8 +374,6 @@ This ensures that the algorithm consistently selects the same node when multiple
 
 ### 8.5 Stopping Condition
 
-### 8.5 Stopping Condition
-
 The search terminates successfully when the goal node is selected from the Open List.
 
 At this point, the algorithm reconstructs the path by tracing the parent nodes stored in the `cameFrom` map.
@@ -536,14 +534,14 @@ The game interface is also tested manually to verify that its main features work
 
 | Test Scenario | Expected Result | Actual Result | Status |
 |---|---|---|---|
-| Start the game | Game loads successfully. | [Record result] | [Pass/Fail] |
-| Move using keyboard | Player moves in the selected direction. | [Record result] | [Pass/Fail] |
-| Move into blocked tile | Player cannot enter blocked terrain. | [Record result] | [Pass/Fail] |
-| Collect resources | Resources are updated correctly. | [Record result] | [Pass/Fail] |
-| Trigger combat | Combat interface appears. | [Record result] | [Pass/Fail] |
-| Purchase upgrade | Player attributes are increased. | [Record result] | [Pass/Fail] |
-| Use A* pathfinding | A valid lowest-cost route is displayed. | [Record result] | [Pass/Fail] |
-| Resize browser | Interface remains usable on a narrow screen. | [Record result] | [Pass/Fail] |
+| Start the game | Game loads successfully. | The Game loads and shows up successfully | [Pass] |
+| Move using keyboard | Player moves in the selected direction. | Player able to move up, left, right and down using arrow key on keyboard. | [Pass] |
+| Move into blocked tile | Player cannot enter blocked terrain. | Player is not allowed to pass through or enter the blocked terrain. | [Pass] |
+| Collect resources | Resources are updated correctly. | The collected scrap and hollow energy is updated accordingly. | [Pass] |
+| Trigger combat | Combat interface appears. | The combat menu is shown with the enemy and action allowed to be taken. | [Pass] |
+| Purchase upgrade | Player attributes are increased. | Player able to purchase upgrade with scrap. | [Pass] |
+| Use A* pathfinding | A valid lowest-cost route is displayed. | The lowest-cost path is shown when pressing find path button.  | [Pass] |
+| Resize browser | Interface remains usable on a narrow screen. | The game interface is interactable even in mobile view. | [Pass] |
 
 Actual results and test status should be updated after performing each test.
 
@@ -551,11 +549,11 @@ Actual results and test status should be updated after performing each test.
 
 Hollow Battle is published using GitHub Pages, allowing users to access and play the game through a web browser.
 
-**Repository URL:** [Insert GitHub repository URL]
+**Repository URL:** [[Hollow-Battle Repository](https://github.com/GaryGoaWeiSiang/Hollow-Battle)]
 
-**Live Game URL:** [Insert GitHub Pages URL]
+**Live Game URL:** [[Hollow Battle](https://garygoaweisiang.github.io/Hollow-Battle/)]
 
-**Download Source Code:** [Insert GitHub ZIP download URL]
+**Download Source Code:** [[Hollow-Battle GitHub Zip Download](https://github.com/GaryGoaWeiSiang/Hollow-Battle/blob/836f11d60f6346b21db7889f5365e8bb41c5b8d7/Hollow-Battle-main.zip)]
 
 The source code can also be downloaded and extracted to run the game offline using the installation instructions in Section 4.
 
@@ -565,10 +563,10 @@ The deployed version should be tested to ensure that all game features and resou
 
 The project was developed collaboratively, with each team member contributing to the design, implementation, testing and documentation of Hollow Battle.
 
-| Team Member | Responsibilities |
-|---|---|
-| [GOA WEI SIANG] | [Game mechanics and exploration implementation] |
-| [MOK JUN YANG] | [A* search implementation and algorithm testing] |
-| [TIEN WEI SHENG] | [User interface, documentation and game testing] |
+| Team Member | Role | Responsibilities |
+|---|---|---|
+| GOA WEI SIANG | Rules Designer and Search Engineer | [Game mechanics and exploration implementation] |
+| MOK JUN YANG | GUI Developer | [A* search implementation and algorithm testing] |
+| TIEN WEI SHENG | Tester and Release Lead |[User interface, documentation and game testing] |
 
 Each team member contributed to the development and verification of the final game.
