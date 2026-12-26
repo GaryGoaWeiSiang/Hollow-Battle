@@ -18,12 +18,15 @@ const paperMap = {
     width: 4,
     height: 3,
 
-    // No blocked tiles in this example.
     blocked: new Set(),
 
-    // Entering the hazardous tile costs 5.
+    // Weighted movement costs:
+    // Enemy = 3
+    // Hazard = 5
+    // Other traversable tiles = 1
     costs: {
-        "2,0": 5
+        "1,0": 3, // Enemy
+        "2,0": 5  // Hazard
     }
 };
 
@@ -31,7 +34,7 @@ const paperMap = {
 // TEST 1: PAPER EXAMPLE
 // ========================================
 
-test("A* finds a lowest-cost route to the goal", () => {
+test("A* finds a lowest-cost route using weighted tile costs", () => {
     const start = createState(0, 0);
     const goal = createState(3, 2);
 
@@ -42,17 +45,66 @@ test("A* finds a lowest-cost route to the goal", () => {
     );
 
     assert.ok(result.path !== null);
+
+    // The optimal route avoids the enemy and hazard tiles.
     assert.equal(result.totalCost, 5);
+
     assert.deepEqual(result.path[0], start);
     assert.deepEqual(result.path.at(-1), goal);
 
     assert.ok(result.visitedNodes > 0);
 
+    // Confirm the route avoids the costly tiles.
+    const pathKeys = result.path.map(position =>
+        `${position.x},${position.y}`
+    );
+
+    assert.equal(pathKeys.includes("1,0"), false);
+    assert.equal(pathKeys.includes("2,0"), false);
+
     console.log("Paper example:", result);
 });
 
 // ========================================
-// TEST 2: BLOCKED MOVE
+// TEST 2: WEIGHTED TILE COSTS
+// ========================================
+
+test("Different tile types return their assigned movement costs", () => {
+    const start = createState(0, 0);
+
+    const moves = getLegalMoves(start, paperMap);
+
+    // Moving right enters an enemy tile.
+    const enemyMove = moves.find(
+        move => move.action === "right"
+    );
+
+    assert.equal(enemyMove.cost, 3);
+
+    // Moving down enters normal terrain.
+    const normalMove = moves.find(
+        move => move.action === "down"
+    );
+
+    assert.equal(normalMove.cost, 1);
+
+    // Moving right from the enemy tile enters a hazard.
+    const enemyPosition = createState(1, 0);
+
+    const enemyMoves = getLegalMoves(
+        enemyPosition,
+        paperMap
+    );
+
+    const hazardMove = enemyMoves.find(
+        move => move.action === "right"
+    );
+
+    assert.equal(hazardMove.cost, 5);
+});
+
+// ========================================
+// TEST 3: BLOCKED MOVE
 // ========================================
 
 test("Player cannot move into a blocked tile", () => {
@@ -81,7 +133,7 @@ test("Player cannot move into a blocked tile", () => {
 });
 
 // ========================================
-// TEST 3: OUT-OF-BOUNDS MOVE
+// TEST 4: OUT-OF-BOUNDS MOVE
 // ========================================
 
 test("Player cannot move outside map boundaries", () => {
@@ -101,7 +153,7 @@ test("Player cannot move outside map boundaries", () => {
 });
 
 // ========================================
-// TEST 4: VALID STATE TRANSITION
+// TEST 5: VALID STATE TRANSITION
 // ========================================
 
 test("A legal movement updates the player position", () => {
@@ -124,7 +176,7 @@ test("A legal movement updates the player position", () => {
 });
 
 // ========================================
-// TEST 5: TERMINAL STATE
+// TEST 6: TERMINAL STATE
 // ========================================
 
 test("Search recognizes when the goal is reached", () => {

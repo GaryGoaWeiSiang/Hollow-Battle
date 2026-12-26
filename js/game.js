@@ -554,6 +554,35 @@ function recruitSurvivor(id){
     );
   log(`${def.name} (${def.role}) has joined your survivors. ${state.activeIds.includes(id)?"They joined the active squad.":"They are in reserve; adjust your active squad before battle."}`,"good");
 }
+function getTileCost(x, y) {
+    const tile = currentTerrain()[y][x];
+    const key = `${x},${y}`;
+
+    if (tile === "wall") return Infinity;
+
+    if (state.collected.has(key)) {
+        return 1;
+    }
+
+    switch (tile) {
+        case "hazard":
+            return 5;
+
+        case "enemy":
+            return 3;
+
+        case "plain":
+        case "loot":
+        case "energy":
+        case "heal":
+        case "exit":
+        case "recruit":
+            return 1;
+
+        default:
+            return 1;
+    }
+}
 function heuristic(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
 function findPath(start,goal){
   const open=[{x:start.x,y:start.y,g:0,f:heuristic(start,goal)}],came=new Map(),cost=new Map([[`${start.x},${start.y}`,0]]),closed=new Set();
@@ -566,7 +595,11 @@ function findPath(start,goal){
     }
     for(const [dx,dy] of Object.values(directions)){
       const nx=cur.x+dx,ny=cur.y+dy,nk=`${nx},${ny}`;if(!passable(nx,ny)||closed.has(nk))continue;
-      const step=currentTerrain()[ny][nx]==="hazard"?5:1,ng=cur.g+step;
+
+      const step = getTileCost(nx, ny);
+      if (!Number.isFinite(step)) continue;
+
+      const ng = cur.g + step;
       if(ng<(cost.get(nk)??Infinity)){cost.set(nk,ng);came.set(nk,key);open.push({x:nx,y:ny,g:ng,f:ng+heuristic({x:nx,y:ny},goal)});}
     }
   }return {path:[],visited:closed.size,cost:Infinity};
