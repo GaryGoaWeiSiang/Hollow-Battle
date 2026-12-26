@@ -553,7 +553,7 @@ Hollow Battle is published using GitHub Pages, allowing users to access and play
 
 **Repository URL:** [Insert GitHub repository URL]
 
-**Live Game URL:** [Insert GitHub Pages URL]
+**Live Game URL:** [[Hollow Battle](https://garygoaweisiang.github.io/Hollow-Battle/)]
 
 **Download Source Code:** [Insert GitHub ZIP download URL]
 
