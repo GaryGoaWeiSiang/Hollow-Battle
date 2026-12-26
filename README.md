@@ -553,7 +553,7 @@ Hollow Battle is published using GitHub Pages, allowing users to access and play
 
 **Live Game URL:** [[Hollow Battle](https://garygoaweisiang.github.io/Hollow-Battle/)]
 
-**Download Source Code:** [[Hollow-Battle GitHub Zip Download](https://github.com/GaryGoaWeiSiang/Hollow-Battle/blob/836f11d60f6346b21db7889f5365e8bb41c5b8d7/Hollow-Battle-main.zip)]
+**Download Source Code:** [[Hollow-Battle GitHub Zip Download](https://github.com/GaryGoaWeiSiang/Hollow-Battle/blob/39d20f4c4804b0412243a1ecdc93d45c80a31310/Hollow-Battle-main.zip)]
 
 The source code can also be downloaded and extracted to run the game offline using the installation instructions in Section 4.
 
