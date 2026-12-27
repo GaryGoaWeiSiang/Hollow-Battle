@@ -563,8 +563,9 @@ The project was developed collaboratively, with each team member contributing to
 
 | Team Member | Role | Responsibilities |
 |---|---|---|
-| GOA WEI SIANG | Rules Designer and Search Engineer | [Game mechanics and exploration implementation] |
-| MOK JUN YANG | GUI Developer | [A* search implementation and algorithm testing] |
-| TIEN WEI SHENG | Tester and Release Lead |[User interface, documentation and game testing] |
+| GOA WEI SIANG | Rules Designer | Game mechanics and exploration implementation |
+| TAN JUN QUAN | Search Engineer | A* search implementation and algorithm testing |
+| MOK JUN YANG | GUI Designer | Design UI and UX for the game |
+| TIEN WEI SHENG | Tester and Release Lead |User interface, documentation and game testing |
 
 Each team member contributed to the development and verification of the final game.
