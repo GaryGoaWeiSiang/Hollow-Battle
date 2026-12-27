@@ -54,7 +54,7 @@ The game is developed using HTML, CSS and JavaScript without external libraries 
 
 1. The player explores the world using a grid-based map.
 2. Movement is allowed in four directions: up, down, left and right.
-3. The player cannot move outside the map boundaries or through blocked tiles.
+3. The player cannot move outside of the map boundaries or through blocked tiles.
 4. Different locations may contain enemies, hazards, loot, healing supplies or Hollow Energy.
 5. Collecting Scrap increases the player's available resources.
 6. Collecting Hollow Energy increases both the player's energy and global corruption.
